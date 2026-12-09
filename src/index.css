@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #0B0B0C;
+    color: #F7F4EF;
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #0B0B0C;
+    color: #F7F4EF;
+    overflow-x: hidden;
+    min-height: 100dvh;
+    position: relative;
+  }
+}
+
+/* Lenis smooth scroll styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Chữ ánh kim Champagne Gold */
+.text-gold-gradient {
+  background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #F3E5AB 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Nền Đỏ Rượu Vang Điện Ảnh (Burgundy #3A0711 -> #1E0308 -> #0B0B0C) */
+.bg-burgundy-cinema {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 38%, rgba(92, 13, 29, 0.72) 0%, rgba(58, 7, 17, 0.92) 48%, #1E0308 82%, #0B0B0C 100%);
+}
+
+/* Bộ lọc CSS Dark-Mode chuyên biệt cho Google Maps nhúng */
+.dark-mode-map-iframe {
+  filter: grayscale(100%) invert(92%) contrast(83%);
+  -webkit-filter: grayscale(100%) invert(92%) contrast(83%);
+}
+
+/* Hiệu ứng nút quét ánh kim Champagne */
+.btn-champagne-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-champagne-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(243, 229, 171, 0.42),
+    transparent
+  );
+  transform: skewX(-22deg);
+  transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-champagne-shimmer:hover::after,
+.btn-champagne-shimmer:active::after {
+  left: 155%;
+}
+
+/* Lớp hạt nhiễu phim điện ảnh (Cinematic Film Grain 3%) */
+.cinema-film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  opacity: 0.032;
+  pointer-events: none;
+}
+
+/* Thanh cuộn tinh tế tông Đen - Vàng Kim */
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0B0B0C;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.4);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #D4AF37;
+}
