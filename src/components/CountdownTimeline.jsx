@@ -138,18 +138,28 @@ export default function CountdownTimeline({ side = 'trai' }) {
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div
+          className={
+            sideData.timeline.length === 1
+              ? 'max-w-xl mx-auto'
+              : 'grid grid-cols-1 md:grid-cols-2 gap-6'
+          }
+        >
           {sideData.timeline.map((item, idx) => {
             const isSaved = downloadedId === item.id;
+            const badgeText =
+              sideData.timeline.length > 1
+                ? `0${idx + 1} • ${item.tag}`
+                : item.tag;
             return (
               <article
                 key={item.id}
-                className="timeline-dark-reveal relative bg-obsidian-card/95 border border-gold/30 p-6 sm:p-8 flex flex-col justify-between shadow-cinema hover:border-gold/65 transition-colors"
+                className="timeline-dark-reveal relative bg-obsidian-card/95 border border-gold/30 p-6 sm:p-9 flex flex-col justify-between shadow-cinema hover:border-gold/65 transition-colors"
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <span className="text-[10px] tracking-[0.24em] uppercase px-2.5 py-1 bg-gold/10 text-gold-light border border-gold/25">
-                      0{idx + 1} • {item.tag}
+                      {badgeText}
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-sm font-medium text-gold-light">
                       <Clock className="w-3.5 h-3.5 text-gold stroke-[1.75]" />
