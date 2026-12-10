@@ -1,8 +1,10 @@
 /**
  * Khởi tạo và tải file sự kiện .ics chuẩn RFC 5545 cho Apple Calendar (iPhone) & Google Calendar
  */
-export function downloadWeddingIcs(eventItem, couple) {
-  const summary = `${eventItem.title} — ${couple.groom.shortName} & ${couple.bride.shortName}`;
+export function downloadWeddingIcs(eventItem, coupleDisplay) {
+  const firstShort = coupleDisplay?.first?.shortName || coupleDisplay?.groom?.shortName || '';
+  const secondShort = coupleDisplay?.second?.shortName || coupleDisplay?.bride?.shortName || '';
+  const summary = `${eventItem.title} — ${firstShort} & ${secondShort}`;
   const location = `${eventItem.venueName}, ${eventItem.address}`;
   const description = `${eventItem.note}\\n(${eventItem.lunarDate})`;
   const uid = `${eventItem.id}-${eventItem.icsStart}@cinematicwedding.vn`;

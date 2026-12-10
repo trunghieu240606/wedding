@@ -1,20 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ExternalLink, MapPin, Navigation } from 'lucide-react';
-import { weddingData } from '../config/weddingData';
+import { getSideData } from '../config/weddingData';
 
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * 6. Bản Đồ Dark-Mode & Chỉ Đường (Hỗ trợ chuyển đổi Nhà Trai & Nhà Gái):
- * - Khung bản đồ Google Maps áp dụng bộ lọc CSS Dark-mode
- * - Chấm Radar / Tia sáng vàng kim định vị ở tâm
- * - Nút nổi bật "Mở Google Maps Chỉ Đường" tới thẳng Tổ 9 P. Bình Thuận hoặc Thôn Nà Thài Xã Thanh Thủy
+ * 6. Bản Đồ Dark-Mode & Chỉ Đường Riêng Từng Bên (`side="trai"` hoặc `side="gai"`):
+ * - Hiển thị đúng địa điểm, địa chỉ, iframe bản đồ Dark-mode và link Google Maps riêng của nhà đó.
  */
-export default function DarkMapSection() {
+export default function DarkMapSection({ side = 'trai' }) {
   const sectionRef = useRef(null);
-  const [selectedSide, setSelectedSide] = useState('groom');
+  const sideData = getSideData(side);
+  const { location } = sideData;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -38,9 +37,6 @@ export default function DarkMapSection() {
     return () => ctx.revert();
   }, []);
 
-  const { location } = weddingData;
-  const activeVenue = location.venues[selectedSide] || location.venues.groom;
-
   return (
     <section
       id="location"
@@ -48,52 +44,30 @@ export default function DarkMapSection() {
       className="relative bg-obsidian text-cream py-16 sm:py-24 px-4 sm:px-8 border-t border-gold/15"
     >
       <div className="max-w-4xl mx-auto">
-        <div className="map-dark-reveal text-center max-w-xl mx-auto mb-8 space-y-3">
+        <div className="map-dark-reveal text-center max-w-xl mx-auto mb-9 space-y-3">
           <p className="text-[11px] tracking-[0.38em] uppercase text-gold font-medium">
             {location.eyebrow}
           </p>
 
-          {/* Nút chuyển đổi Bản đồ Nhà Trai (02/01) / Nhà Gái (01/01) */}
-          <div className="inline-grid grid-cols-2 p-1 bg-obsidian-card border border-gold/35 my-2">
-            {(['groom', 'bride']).map((key) => {
-              const v = location.venues[key];
-              const isSelected = selectedSide === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setSelectedSide(key)}
-                  className={`px-4 sm:px-6 py-2 text-xs uppercase tracking-[0.16em] font-medium transition-all ${
-                    isSelected
-                      ? 'bg-gold text-obsidian shadow-sm'
-                      : 'text-cream/70 hover:text-gold-light'
-                  }`}
-                >
-                  {v.tabLabel}
-                </button>
-              );
-            })}
-          </div>
-
-          <h2 className="font-serif text-3xl sm:text-5xl font-medium text-cream pt-2">
-            {activeVenue.venueName}
+          <h2 className="font-serif text-3xl sm:text-5xl font-medium text-cream pt-1">
+            {location.venueName}
           </h2>
           <p className="font-serif italic text-lg sm:text-xl text-gold-light">
-            {activeVenue.hallName}
+            {location.hallName}
           </p>
           <p className="inline-flex items-start justify-center gap-2 text-sm sm:text-base text-cream/90 font-medium leading-relaxed pt-1">
             <MapPin className="w-4 h-4 text-gold shrink-0 mt-1 stroke-[1.8]" />
-            <span>{activeVenue.address}</span>
+            <span>{location.address}</span>
           </p>
-          <p className="text-xs text-cream/55">{activeVenue.guidanceNote}</p>
+          <p className="text-xs text-cream/55">{location.guidanceNote}</p>
         </div>
 
         {/* Khung Bản Đồ Google Maps Dark-Mode + Chấm Radar Định Vị Vàng Kim */}
         <div className="map-dark-reveal relative w-full h-[320px] sm:h-[400px] border border-gold/40 bg-obsidian-card shadow-cinema overflow-hidden">
           <iframe
-            key={selectedSide}
-            title={`Bản đồ ${activeVenue.venueName}`}
-            src={activeVenue.embedMapUrl}
+            key={sideData.sideKey}
+            title={`Bản đồ ${location.venueName}`}
+            src={location.embedMapUrl}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             className="w-full h-full border-0 dark-mode-map-iframe"
@@ -119,20 +93,20 @@ export default function DarkMapSection() {
           </div>
 
           <div className="pointer-events-none absolute top-3 left-3 right-3 sm:right-auto px-3 py-1.5 bg-obsidian/85 backdrop-blur-md border border-gold/35 text-[10px] tracking-[0.2em] uppercase text-gold-light truncate">
-            RADAR ĐỊNH VỊ • {activeVenue.address}
+            RADAR ĐỊNH VỊ • {location.address}
           </div>
         </div>
 
         {/* Nút Mở Google Maps Chỉ Đường */}
         <div className="map-dark-reveal mt-8 text-center">
           <a
-            href={activeVenue.directionsUrl}
+            href={location.directionsUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-champagne-shimmer inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-gradient-to-r from-[#B68F25] via-gold to-[#DFBD56] text-obsidian font-semibold text-xs sm:text-sm uppercase tracking-[0.22em] shadow-goldGlow transition-transform duration-300 hover:scale-[1.02] active:scale-[0.98]"
           >
             <Navigation className="w-4 h-4 stroke-[2]" />
-            <span>Mở Google Maps Chỉ Đường ({activeVenue.tabLabel})</span>
+            <span>Mở Google Maps Chỉ Đường</span>
             <ExternalLink className="w-3.5 h-3.5 stroke-[2] opacity-80" />
           </a>
         </div>

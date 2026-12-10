@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CalendarPlus, Check, Clock, MapPin } from 'lucide-react';
-import { weddingData } from '../config/weddingData';
+import { getSideData } from '../config/weddingData';
 import { downloadWeddingIcs } from '../utils/calendar';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -25,23 +25,26 @@ function getRemainingTime(isoTarget) {
 }
 
 /**
- * 5. Đếm Ngược & Lịch Trình (Chuyển lại nền tối sang trọng Deep Obsidian #0B0B0C):
- * - Đồng hồ đếm ngược thời gian thực dạng số Serif lớn màu vàng kim
- * - 2 thẻ rõ ràng: Lễ Thành Hôn & Tiệc Mừng (đủ giờ, Dương lịch, Âm lịch) + nút "Lưu vào lịch" (.ics)
+ * 5. Đếm Ngược & Lịch Trình Riêng Từng Bên (Nhà Trai / Nhà Gái):
+ * - Đồng hồ đếm ngược tới đúng giờ làm lễ/tiệc của bên tương ứng (`countdownTarget`)
+ * - Danh sách lịch trình (`timeline`) và nút tải file `.ics` chuẩn giờ của bên đó
  */
-export default function CountdownTimeline() {
+export default function CountdownTimeline({ side = 'trai' }) {
   const sectionRef = useRef(null);
+  const sideData = getSideData(side);
+
   const [countdown, setCountdown] = useState(() =>
-    getRemainingTime(weddingData.weddingDate.isoTarget)
+    getRemainingTime(sideData.countdownTarget)
   );
   const [downloadedId, setDownloadedId] = useState(null);
 
   useEffect(() => {
+    setCountdown(getRemainingTime(sideData.countdownTarget));
     const id = window.setInterval(() => {
-      setCountdown(getRemainingTime(weddingData.weddingDate.isoTarget));
+      setCountdown(getRemainingTime(sideData.countdownTarget));
     }, 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [sideData.countdownTarget]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -66,7 +69,7 @@ export default function CountdownTimeline() {
   }, []);
 
   const handleDownloadIcs = (eventItem) => {
-    downloadWeddingIcs(eventItem, weddingData.couple);
+    downloadWeddingIcs(eventItem, sideData.coupleDisplay);
     setDownloadedId(eventItem.id);
     window.setTimeout(() => {
       setDownloadedId((cur) => (cur === eventItem.id ? null : cur));
@@ -86,23 +89,24 @@ export default function CountdownTimeline() {
       ref={sectionRef}
       className="relative bg-obsidian text-cream py-20 sm:py-28 px-4 sm:px-8 overflow-hidden"
     >
-      {/* Quầng sáng đỏ rượu vang cực nhẹ phía nền */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[520px] h-[320px] rounded-full bg-burgundy/40 blur-[120px]"
       />
 
       <div className="relative z-10 max-w-4xl mx-auto">
-        {/* Tiêu đề & Đếm Ngược */}
         <div className="timeline-dark-reveal text-center mb-12">
           <p className="text-[11px] tracking-[0.38em] uppercase text-gold font-medium mb-2">
-            SAVE THE DATE
+            SAVE THE DATE • {sideData.sideLabel.toUpperCase()}
           </p>
           <h2 className="font-serif text-3xl sm:text-5xl font-medium text-cream">
-            Đếm Ngược Ngày Chung Đôi
+            Đếm Ngược {sideData.ceremonyTitle}
           </h2>
           <p className="text-xs sm:text-sm text-cream/65 mt-2">
-            {weddingData.weddingDate.solarText}
+            {sideData.weddingDate.solarText} •{' '}
+            <span className="italic text-gold-light/85">
+              {sideData.weddingDate.lunarText}
+            </span>
           </p>
         </div>
 
@@ -124,18 +128,18 @@ export default function CountdownTimeline() {
           ))}
         </div>
 
-        {/* 2 Thẻ Lịch Trình: Lễ Thành Hôn & Tiệc Mừng */}
+        {/* Lịch Trình Của Bên Tương Ứng */}
         <div className="timeline-dark-reveal text-center mb-10">
           <p className="text-[11px] tracking-[0.34em] uppercase text-gold-light/70 mb-1.5">
-            WEDDING ITINERARY
+            CHƯƠNG TRÌNH {sideData.sideLabel.toUpperCase()}
           </p>
           <h3 className="font-serif text-3xl sm:text-4xl text-cream">
-            Lịch Trình Hôn Lễ
+            Lịch Trình {sideData.ceremonyTitle}
           </h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {weddingData.schedule.map((item, idx) => {
+          {sideData.timeline.map((item, idx) => {
             const isSaved = downloadedId === item.id;
             return (
               <article
@@ -157,7 +161,6 @@ export default function CountdownTimeline() {
                     {item.title}
                   </h4>
 
-                  {/* Ngày Dương lịch & Âm lịch */}
                   <div className="border-l-2 border-gold/70 bg-white/[0.03] pl-3.5 py-2.5 my-4 space-y-1">
                     <p className="text-sm text-cream font-medium">
                       Dương lịch: {item.solarDate}
@@ -167,7 +170,6 @@ export default function CountdownTimeline() {
                     </p>
                   </div>
 
-                  {/* Địa điểm */}
                   <div className="flex items-start gap-2.5 text-sm mt-4">
                     <MapPin className="w-4 h-4 text-gold shrink-0 mt-0.5 stroke-[1.75]" />
                     <div>
@@ -183,7 +185,6 @@ export default function CountdownTimeline() {
                   </p>
                 </div>
 
-                {/* Nút Lưu vào lịch (.ics) */}
                 <div className="mt-7 pt-4 border-t border-gold/15 flex items-center justify-between gap-3">
                   <span className="text-[10.5px] text-cream/45 uppercase tracking-wider">
                     Apple &amp; Google Calendar

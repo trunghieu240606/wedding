@@ -2,16 +2,16 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ChevronLeft, ChevronRight, Expand, Film, X } from 'lucide-react';
-import { weddingData } from '../config/weddingData';
+import { getSideData, weddingData } from '../config/weddingData';
 
 gsap.registerPlugin(ScrollTrigger);
 
 /**
  * 4. Cốt truyện & Album Điện Ảnh (Xen kẽ tương phản Dark #0B0B0C ↔ Light #F7F4EF):
- * - Mảng Nền Đen: Lời ngỏ, Gia đình Nhà Trai – Nhà Gái & Khung Video / Thước phim Ken Burns Parallax
- * - Mảng Nền Trắng Kem Tạp Chí (#F7F4EF): Lưới ảnh bất đối xứng đan xen chữ Serif lớn + Lightbox toàn màn hình
+ * - Bản Nhà Trai: Xếp khối Nhà Trai lên trước / bên trái, Nhà Gái bên phải + câu báo tin Lễ Thành Hôn con trai
+ * - Bản Nhà Gái: Đảo khối Nhà Gái lên trước / bên trái, Nhà Trai bên phải + câu báo tin Lễ Vu Quy con gái
  */
-export default function StoryAndGallery({ onLightboxChange }) {
+export default function StoryAndGallery({ side = 'trai', onLightboxChange }) {
   const rootRef = useRef(null);
   const videoFrameRef = useRef(null);
   const videoMediaRef = useRef(null);
@@ -21,7 +21,12 @@ export default function StoryAndGallery({ onLightboxChange }) {
   const [swipeX, setSwipeX] = useState(0);
   const touchStartRef = useRef({ x: null, y: null });
 
-  const { story, families, couple, editorialGallery } = weddingData;
+  const sideData = getSideData(side);
+  const { first, second } = sideData.coupleDisplay;
+  const { parents } = sideData;
+  const story = weddingData.storyCommon;
+  const { editorialGallery } = weddingData;
+
   const photos = editorialGallery?.photos || [];
   const reelSlides = story.video?.reelSlides?.length
     ? story.video.reelSlides
@@ -33,7 +38,6 @@ export default function StoryAndGallery({ onLightboxChange }) {
     onLightboxChange?.(isLightboxOpen);
   }, [isLightboxOpen, onLightboxChange]);
 
-  // Chuyển cảnh mượt kiểu thước phim điện ảnh 24fps nếu dùng chế độ ảnh ngang Reel Slides
   useEffect(() => {
     if (hasVideoFile || reelSlides.length <= 1) return;
     const timer = window.setInterval(() => {
@@ -155,6 +159,7 @@ export default function StoryAndGallery({ onLightboxChange }) {
   };
 
   const currentPhoto = activePhotoIdx !== null ? photos[activePhotoIdx] : null;
+  const familyColumns = [parents.primary, parents.secondary];
 
   return (
     <div ref={rootRef}>
@@ -167,7 +172,7 @@ export default function StoryAndGallery({ onLightboxChange }) {
       >
         <div className="max-w-4xl mx-auto">
           {/* Lời Ngỏ */}
-          <div className="text-center max-w-2xl mx-auto space-y-5 mb-16">
+          <div className="text-center max-w-2xl mx-auto space-y-5 mb-14">
             <p className="story-dark-reveal text-[11px] tracking-[0.38em] uppercase text-gold font-medium">
               {story.eyebrow}
             </p>
@@ -183,65 +188,55 @@ export default function StoryAndGallery({ onLightboxChange }) {
             </p>
           </div>
 
-          {/* Thông tin Gia Đình Nhà Trai – Nhà Gái (Cân đối, chuẩn nội dung thiệp) */}
+          {/* Thông tin Gia Đình Hai Họ (Tự động xếp họ chính lên trước / bên trái theo side) */}
           <div className="story-dark-reveal relative border border-gold/25 bg-obsidian-soft/90 p-6 sm:p-11 mb-16 shadow-cinema">
+            {/* Câu dẫn mời đúng vai vế Nhà Trai (con trai chúng tôi) / Nhà Gái (con gái chúng tôi) */}
+            <div className="text-center max-w-xl mx-auto pb-8 mb-8 border-b border-gold/20 space-y-2">
+              <p className="text-xs sm:text-sm uppercase tracking-[0.22em] text-gold-light font-medium">
+                {parents.invitationHeading}
+              </p>
+              <p className="text-xs sm:text-[13.5px] text-cream/70">
+                {parents.invitationSubnote}
+              </p>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-12 relative items-stretch">
               <div
                 aria-hidden="true"
                 className="hidden sm:block absolute left-1/2 top-2 bottom-2 -translate-x-1/2 w-px bg-gradient-to-b from-transparent via-gold/40 to-transparent"
               />
 
-              {/* Nhà Trai */}
-              <div className="text-center flex flex-col justify-between space-y-3">
-                <div className="space-y-2.5">
-                  <span className="inline-block text-[11px] tracking-[0.3em] uppercase text-gold border-b border-gold/35 pb-1">
-                    {families.groomSide.title}
-                  </span>
-                  <div className="pt-1 space-y-1 text-[15px] sm:text-base text-cream font-medium min-h-[48px] flex flex-col justify-center">
-                    {families.groomSide.father && <p>{families.groomSide.father}</p>}
-                    {families.groomSide.mother && <p>{families.groomSide.mother}</p>}
+              {familyColumns.map((fam, idx) => (
+                <React.Fragment key={fam.sideKey}>
+                  {idx === 1 && (
+                    <div className="sm:hidden w-24 h-px bg-gold/30 mx-auto" />
+                  )}
+
+                  <div className="text-center flex flex-col justify-between space-y-3">
+                    <div className="space-y-2.5">
+                      <span className="inline-block text-[11px] tracking-[0.3em] uppercase text-gold border-b border-gold/35 pb-1">
+                        {fam.title}
+                      </span>
+                      <div className="pt-1 space-y-1 text-[15px] sm:text-base text-cream font-medium min-h-[48px] flex flex-col justify-center">
+                        {fam.father && <p>{fam.father}</p>}
+                        {fam.mother && <p>{fam.mother}</p>}
+                      </div>
+                      <p className="text-xs text-cream/65 leading-relaxed">
+                        {fam.location}
+                      </p>
+                    </div>
+
+                    <div className="pt-3">
+                      <p className="text-[10px] uppercase tracking-[0.24em] text-gold-light/70">
+                        {fam.personRole}
+                      </p>
+                      <p className="font-serif text-2xl sm:text-3xl text-cream mt-0.5">
+                        {fam.personFullName}
+                      </p>
+                    </div>
                   </div>
-                  <p className="text-xs text-cream/65 leading-relaxed">
-                    {families.groomSide.location}
-                  </p>
-                </div>
-
-                <div className="pt-3">
-                  <p className="text-[10px] uppercase tracking-[0.24em] text-gold-light/70">
-                    {couple.groom.roleLabel}
-                  </p>
-                  <p className="font-serif text-2xl sm:text-3xl text-cream mt-0.5">
-                    {couple.groom.fullName}
-                  </p>
-                </div>
-              </div>
-
-              <div className="sm:hidden w-24 h-px bg-gold/30 mx-auto" />
-
-              {/* Nhà Gái */}
-              <div className="text-center flex flex-col justify-between space-y-3">
-                <div className="space-y-2.5">
-                  <span className="inline-block text-[11px] tracking-[0.3em] uppercase text-gold border-b border-gold/35 pb-1">
-                    {families.brideSide.title}
-                  </span>
-                  <div className="pt-1 space-y-1 text-[15px] sm:text-base text-cream font-medium min-h-[48px] flex flex-col justify-center">
-                    {families.brideSide.father && <p>{families.brideSide.father}</p>}
-                    {families.brideSide.mother && <p>{families.brideSide.mother}</p>}
-                  </div>
-                  <p className="text-xs text-cream/65 leading-relaxed">
-                    {families.brideSide.location}
-                  </p>
-                </div>
-
-                <div className="pt-3">
-                  <p className="text-[10px] uppercase tracking-[0.24em] text-gold-light/70">
-                    {couple.bride.roleLabel}
-                  </p>
-                  <p className="font-serif text-2xl sm:text-3xl text-cream mt-0.5">
-                    {couple.bride.fullName}
-                  </p>
-                </div>
-              </div>
+                </React.Fragment>
+              ))}
             </div>
           </div>
 
@@ -250,7 +245,10 @@ export default function StoryAndGallery({ onLightboxChange }) {
             <div className="flex items-center justify-between text-[10px] sm:text-xs tracking-[0.26em] uppercase text-gold-light/75 px-1">
               <span className="inline-flex items-center gap-2">
                 <Film className="w-3.5 h-3.5 text-gold stroke-[1.6]" />
-                <span>{story.video.caption}</span>
+                <span>
+                  {story.video.caption} • {first.shortName.toUpperCase()} &amp;{' '}
+                  {second.shortName.toUpperCase()}
+                </span>
               </span>
               <span className="hidden sm:inline text-cream/45">2.39:1 CINEMASCOPE</span>
             </div>
@@ -323,13 +321,11 @@ export default function StoryAndGallery({ onLightboxChange }) {
               </h2>
             </div>
             <p className="font-serif italic text-base sm:text-lg text-cream-muted max-w-xs">
-              {couple.groom.shortName} &amp; {couple.bride.shortName} — Ấn bản Hạnh Phúc
+              {first.shortName} &amp; {second.shortName} — Ấn bản {sideData.ceremonyTitle}
             </p>
           </div>
 
-          {/* Lưới Bất Đối Xứng Đan Xen Chữ Serif Cỡ Lớn */}
           <div className="grid grid-cols-2 md:grid-cols-12 gap-3.5 sm:gap-5 items-stretch">
-            {/* Ảnh 01 — Khung dọc lớn bìa tạp chí */}
             {photos[0] && (
               <PhotoCard
                 photo={photos[0]}
@@ -338,7 +334,6 @@ export default function StoryAndGallery({ onLightboxChange }) {
               />
             )}
 
-            {/* Cột phải gồm Chữ Serif Cỡ Lớn đan xen + Ảnh 02 */}
             <div className="col-span-2 sm:col-span-1 md:col-span-5 flex flex-col justify-between gap-4 sm:gap-5">
               <div className="editorial-light-reveal bg-cream-warm/85 border border-cream-ink/10 p-6 sm:p-8 flex flex-col justify-center">
                 <span className="font-serif text-4xl text-[#9A7B1C] leading-none mb-2">“</span>
@@ -357,7 +352,6 @@ export default function StoryAndGallery({ onLightboxChange }) {
               )}
             </div>
 
-            {/* Ảnh 03 + Ảnh 04 Trải rộng */}
             {photos[2] && (
               <PhotoCard
                 photo={photos[2]}
@@ -374,7 +368,6 @@ export default function StoryAndGallery({ onLightboxChange }) {
               />
             )}
 
-            {/* Ảnh 05 + Chữ dọc tạp chí + Ảnh 06 */}
             {photos[4] && (
               <PhotoCard
                 photo={photos[4]}
@@ -385,7 +378,8 @@ export default function StoryAndGallery({ onLightboxChange }) {
 
             <div className="editorial-light-reveal hidden md:flex md:col-span-2 items-center justify-center border-y border-cream-ink/15 py-6">
               <p className="font-serif uppercase tracking-[0.38em] text-xs text-cream-muted [writing-mode:vertical-rl] rotate-180">
-                TRUNG KIÊN &amp; THU THIẾP • {weddingData.weddingDate.displayDots}
+                {first.shortName.toUpperCase()} &amp; {second.shortName.toUpperCase()} •{' '}
+                {sideData.weddingDate.displayDots}
               </p>
             </div>
 
@@ -397,7 +391,6 @@ export default function StoryAndGallery({ onLightboxChange }) {
               />
             )}
 
-            {/* Dải Filmstrip 4 bức ảnh kết (Ảnh 07 -> 10) cân đối trên cả Mobile (2x2) & Desktop (4 cột) */}
             {photos.slice(6).map((extraPhoto, offset) => (
               <PhotoCard
                 key={extraPhoto.id || offset + 6}

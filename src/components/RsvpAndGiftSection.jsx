@@ -10,20 +10,25 @@ import {
   Send,
   X,
 } from 'lucide-react';
-import { sendRsvpToWebhook, weddingData } from '../config/weddingData';
+import { getSideData, sendRsvpToWebhook, weddingData } from '../config/weddingData';
 
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * 7. Form Xác Nhận Tham Dự (RSVP) & Hộp Mừng Cưới Tinh Tế:
- * - Form tối giản cuối trang: Tên khách, Số người đi cùng, Trạng thái, Lời chúc
- * - Bấm gửi nổ hiệu ứng pháo giấy vàng kim trên <canvas> nhân devicePixelRatio & hiện thông báo cảm ơn
- * - Nút "Gửi Quà Mừng Cưới" mở Modal kính mờ (Glassmorphism) 2 tab Nhà Trai / Nhà Gái + Sao chép STK
+ * 7. Form Xác Nhận Tham Dự (RSVP) & Hộp Mừng Cưới Tinh Tế Theo Từng Bên (`side`):
+ * - RSVP: Tự động gửi kèm `side: "Nhà Trai"` hoặc `"Nhà Gái"` lên Google Sheets Webhook.
+ * - Hộp Mừng Cưới: Chỉ hiển thị QR & STK của bên tương ứng khi `showOtherSide: false`
+ *   (hoặc hiển thị 2 tab với tab mặc định của nhà đó khi `showOtherSide: true`).
  */
-export default function RsvpAndGiftSection({ onModalChange }) {
+export default function RsvpAndGiftSection({ side = 'trai', onModalChange }) {
   const sectionRef = useRef(null);
   const confettiCanvasRef = useRef(null);
   const confettiRafRef = useRef(null);
+
+  const sideData = getSideData(side);
+  const { first, second } = sideData.coupleDisplay;
+  const { rsvp, giftBox, weddingDate } = sideData;
+  const defaultTabKey = giftBox.defaultSide === 'gai' ? 'gai' : 'trai';
 
   const [form, setForm] = useState({
     guestName: '',
@@ -35,9 +40,13 @@ export default function RsvpAndGiftSection({ onModalChange }) {
   const [submittedPayload, setSubmittedPayload] = useState(null);
 
   const [isGiftModalOpen, setIsGiftModalOpen] = useState(false);
-  const [giftTab, setGiftTab] = useState('groom');
+  const [giftTab, setGiftTab] = useState(defaultTabKey);
   const [qrImgError, setQrImgError] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
+
+  useEffect(() => {
+    setGiftTab(defaultTabKey);
+  }, [defaultTabKey]);
 
   useEffect(() => {
     onModalChange?.(isGiftModalOpen);
@@ -83,7 +92,6 @@ export default function RsvpAndGiftSection({ onModalChange }) {
     };
   }, []);
 
-  // Hiệu ứng nổ pháo giấy ánh kim Champagne Gold sắc nét trên màn hình Retina
   const fireGoldConfetti = useCallback(() => {
     const canvas = confettiCanvasRef.current;
     if (!canvas || !canvas.parentElement) return;
@@ -170,7 +178,7 @@ export default function RsvpAndGiftSection({ onModalChange }) {
     setSubmitting(true);
 
     try {
-      const res = await sendRsvpToWebhook(form);
+      const res = await sendRsvpToWebhook(form, side);
       setSubmittedPayload(res.payload);
       fireGoldConfetti();
     } catch {
@@ -185,7 +193,6 @@ export default function RsvpAndGiftSection({ onModalChange }) {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(stk);
       } else {
-        // Fallback tương thích 100% trình duyệt trong ứng dụng Zalo / Messenger
         const area = document.createElement('textarea');
         area.value = stk;
         area.style.position = 'fixed';
@@ -204,9 +211,21 @@ export default function RsvpAndGiftSection({ onModalChange }) {
     }
   };
 
-  const { rsvp, giftBox, couple, weddingDate } = weddingData;
+  const effectiveTabKey = giftBox.showOtherSide ? giftTab : defaultTabKey;
   const activeBank =
-    giftTab === 'groom' ? giftBox.groomAccount : giftBox.brideAccount;
+    weddingData.bankAccounts[effectiveTabKey] || weddingData.bankAccounts.trai;
+
+  // Thứ tự tab nếu bật showOtherSide: luôn ưu tiên tab của nhà hiện tại đứng bên trái
+  const orderedTabs =
+    defaultTabKey === 'gai'
+      ? [
+          { key: 'gai', data: weddingData.bankAccounts.gai },
+          { key: 'trai', data: weddingData.bankAccounts.trai },
+        ]
+      : [
+          { key: 'trai', data: weddingData.bankAccounts.trai },
+          { key: 'gai', data: weddingData.bankAccounts.gai },
+        ];
 
   return (
     <>
@@ -237,7 +256,6 @@ export default function RsvpAndGiftSection({ onModalChange }) {
             </div>
 
             {submittedPayload ? (
-              /* Lời cảm ơn sau khi gửi thành công */
               <div className="relative z-10 py-6 text-center space-y-4">
                 <div className="w-14 h-14 mx-auto rounded-full bg-gold/15 border border-gold/50 flex items-center justify-center text-gold-light">
                   <CheckCircle2 className="w-7 h-7 stroke-[1.6]" />
@@ -250,9 +268,9 @@ export default function RsvpAndGiftSection({ onModalChange }) {
                   <span className="text-gold-light font-medium">
                     {submittedPayload.guestName}
                   </span>{' '}
-                  đã được gửi tới{' '}
+                  đã được gửi tới gia đình {sideData.sideLabel} cùng{' '}
                   <span className="font-medium">
-                    {couple.groom.shortName} &amp; {couple.bride.shortName}
+                    {first.shortName} &amp; {second.shortName}
                   </span>
                   .
                 </p>
@@ -280,7 +298,6 @@ export default function RsvpAndGiftSection({ onModalChange }) {
               </div>
             ) : (
               <form onSubmit={handleSubmitRsvp} className="relative z-10 space-y-5" noValidate>
-                {/* Tên khách */}
                 <div>
                   <label
                     htmlFor="guest-name"
@@ -302,7 +319,6 @@ export default function RsvpAndGiftSection({ onModalChange }) {
                   />
                 </div>
 
-                {/* Trạng thái tham dự */}
                 <div>
                   <span className="block text-[11px] uppercase tracking-[0.2em] text-gold-light/80 mb-2">
                     Trạng thái tham dự
@@ -348,7 +364,6 @@ export default function RsvpAndGiftSection({ onModalChange }) {
                   </div>
                 </div>
 
-                {/* Lời chúc */}
                 <div>
                   <label
                     htmlFor="guest-wishes"
@@ -363,7 +378,7 @@ export default function RsvpAndGiftSection({ onModalChange }) {
                     onChange={(e) =>
                       setForm((p) => ({ ...p, message: e.target.value }))
                     }
-                    placeholder="Viết lời chúc tốt đẹp gửi tới Cô Dâu & Chú Rể..."
+                    placeholder={`Viết lời chúc tốt đẹp gửi tới ${first.shortName} & ${second.shortName}...`}
                     className="w-full bg-obsidian border border-gold/35 px-4 py-3 text-sm text-cream placeholder:text-cream/35 focus:outline-none focus:border-gold transition-colors resize-none"
                   />
 
@@ -401,13 +416,13 @@ export default function RsvpAndGiftSection({ onModalChange }) {
             )}
           </div>
 
-          {/* Khu vực Hộp Quà Mừng Cưới Tinh Tế (Không phô QR trực tiếp ngoài trang) */}
+          {/* Khu vực Hộp Quà Mừng Cưới Tinh Tế */}
           <div className="rsvp-dark-reveal mt-12 text-center border border-gold/20 bg-obsidian-soft/75 py-8 px-5">
             <p className="font-serif italic text-2xl text-gold-light mb-1.5">
               Gửi Trao Tâm Ý
             </p>
             <p className="text-xs sm:text-[13px] text-cream/60 max-w-sm mx-auto leading-relaxed mb-6">
-              Dành cho Quý khách ở xa muốn gửi quà mừng hạnh phúc tới Cô Dâu &amp; Chú Rể.
+              Dành cho Quý khách ở xa muốn gửi quà mừng hạnh phúc tới {first.shortName} &amp; {second.shortName}.
             </p>
             <button
               type="button"
@@ -422,16 +437,16 @@ export default function RsvpAndGiftSection({ onModalChange }) {
           {/* Chân trang Điện Ảnh */}
           <footer className="mt-16 text-center space-y-3">
             <p className="font-serif text-2xl sm:text-3xl text-gold-gradient tracking-wide">
-              {couple.groom.shortName} &amp; {couple.bride.shortName}
+              {first.shortName} &amp; {second.shortName}
             </p>
             <p className="text-[11px] tracking-[0.32em] uppercase text-cream/45">
-              {weddingDate.displayDots} • THANK YOU FOR CELEBRATING WITH US
+              {weddingDate.displayDots} • {sideData.ceremonyTitle.toUpperCase()}
             </p>
           </footer>
         </div>
       </section>
 
-      {/* Modal Kính Mờ (Glassmorphism) 2 Tab Nhà Trai / Nhà Gái */}
+      {/* Modal Kính Mờ (Glassmorphism) — Ẩn/Hiện tab bên còn lại linh hoạt theo flag showOtherSide */}
       {isGiftModalOpen && (
         <div
           data-lenis-prevent
@@ -455,7 +470,7 @@ export default function RsvpAndGiftSection({ onModalChange }) {
 
             <div className="text-center pr-4 mb-5">
               <p className="text-[10px] tracking-[0.3em] uppercase text-gold mb-1">
-                WEDDING GIFT
+                WEDDING GIFT • {sideData.sideLabel.toUpperCase()}
               </p>
               <h3 className="font-serif text-2xl sm:text-3xl text-cream">
                 {giftBox.modalTitle}
@@ -465,36 +480,35 @@ export default function RsvpAndGiftSection({ onModalChange }) {
               </p>
             </div>
 
-            {/* 2 Tab Nhà Trai / Nhà Gái */}
-            <div
-              role="tablist"
-              className="grid grid-cols-2 p-1 bg-obsidian border border-gold/30 mb-5"
-            >
-              {[
-                { key: 'groom', data: giftBox.groomAccount },
-                { key: 'bride', data: giftBox.brideAccount },
-              ].map(({ key, data }) => {
-                const active = giftTab === key;
-                return (
-                  <button
-                    key={key}
-                    role="tab"
-                    type="button"
-                    aria-selected={active}
-                    onClick={() => setGiftTab(key)}
-                    className={`py-2.5 text-xs uppercase tracking-[0.18em] font-medium transition-all ${
-                      active
-                        ? 'bg-gold text-obsidian shadow-sm'
-                        : 'text-cream/70 hover:text-gold-light'
-                    }`}
-                  >
-                    {data.tabLabel} ({data.ownerRole})
-                  </button>
-                );
-              })}
-            </div>
+            {/* Chỉ hiển thị thanh chuyển 2 Tab khi flag showOtherSide: true */}
+            {giftBox.showOtherSide && (
+              <div
+                role="tablist"
+                className="grid grid-cols-2 p-1 bg-obsidian border border-gold/30 mb-5"
+              >
+                {orderedTabs.map(({ key, data }) => {
+                  const active = effectiveTabKey === key;
+                  return (
+                    <button
+                      key={key}
+                      role="tab"
+                      type="button"
+                      aria-selected={active}
+                      onClick={() => setGiftTab(key)}
+                      className={`py-2.5 text-xs uppercase tracking-[0.18em] font-medium transition-all ${
+                        active
+                          ? 'bg-gold text-obsidian shadow-sm'
+                          : 'text-cream/70 hover:text-gold-light'
+                      }`}
+                    >
+                      {data.tabLabel} ({data.ownerRole})
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
-            {/* Thông tin QR & Ngân hàng */}
+            {/* Thông tin QR & Ngân hàng của bên tương ứng */}
             <div className="bg-obsidian/85 border border-gold/30 p-5 text-center space-y-4">
               <div className="mx-auto w-56 sm:w-64 p-2 bg-white rounded-md border border-gold/50 flex items-center justify-center">
                 {!qrImgError && activeBank.qrUrl ? (
@@ -505,7 +519,7 @@ export default function RsvpAndGiftSection({ onModalChange }) {
                     className="w-full h-auto object-contain rounded"
                   />
                 ) : (
-                  <div className="text-obsidian px-3 space-y-1">
+                  <div className="text-obsidian px-3 py-8 space-y-1">
                     <Gift className="w-8 h-8 mx-auto text-[#9A7B1C]" />
                     <p className="text-xs font-semibold">{activeBank.bankName}</p>
                     <p className="text-[11px] text-neutral-600">
@@ -516,7 +530,9 @@ export default function RsvpAndGiftSection({ onModalChange }) {
               </div>
 
               <div className="space-y-1">
-                <p className="text-xs text-cream/65">{activeBank.bankName}</p>
+                <p className="text-xs text-cream/65">
+                  {activeBank.bankName} ({activeBank.ownerRole})
+                </p>
                 <p className="font-serif text-xl text-gold-light font-semibold tracking-wide">
                   {activeBank.accountName}
                 </p>
@@ -546,7 +562,7 @@ export default function RsvpAndGiftSection({ onModalChange }) {
         </div>
       )}
 
-      {/* Toast Xác Nhận Sao Chép STK (Vừa khít trên mọi màn hình 360px+) */}
+      {/* Toast Xác Nhận Sao Chép STK */}
       <div
         aria-live="polite"
         className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] max-w-[92vw] px-4 py-2.5 rounded-full bg-obsidian border border-gold text-gold-light shadow-goldGlow flex items-center gap-2 text-xs transition-all duration-300 ${

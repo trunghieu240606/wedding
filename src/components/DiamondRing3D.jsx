@@ -217,8 +217,12 @@ function RingStageModel() {
     let isCancelled = false;
     let loadedScene = null;
 
-    const rawPath = (weddingData.ring3D?.glbPath || 'models/ring.glb').replace(/^\/+/, '');
-    const baseUrl = import.meta.env.BASE_URL || './';
+    const rawPath = (weddingData.ring3D?.glbPath || 'models/ring.glb').replace(
+      /^(?:\.\/|\/)+/,
+      ''
+    );
+    const rawBase = import.meta.env.BASE_URL || './';
+    const baseUrl = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
     const glbUrl = `${baseUrl}${rawPath}`;
 
     // Kiểm tra thông minh file ring.glb (xác thực magic header 'glTF' để không bao giờ crash bởi HTML 404/SPA fallback)

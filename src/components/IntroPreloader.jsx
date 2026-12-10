@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { weddingData } from '../config/weddingData';
+import { getSideData, weddingData } from '../config/weddingData';
 
 /**
  * 1. Intro Preloader (Màn hình mở đầu điện ảnh):
@@ -8,7 +8,7 @@ import { weddingData } from '../config/weddingData';
  * - Inline SVG vẽ 2 chiếc nhẫn vàng kim lồng vào nhau bằng stroke-dashoffset + drop-shadow phát sáng
  * - Vẽ xong nhẫn -> hiện nút "Mở Thiệp" tinh tế (hoặc tự động mở sau 2.5s) và kích hoạt nhạc nền
  */
-export default function IntroPreloader({ onComplete }) {
+export default function IntroPreloader({ side = 'trai', onComplete }) {
   const containerRef = useRef(null);
   const ringLeftRef = useRef(null);
   const ringRightRef = useRef(null);
@@ -148,7 +148,9 @@ export default function IntroPreloader({ onComplete }) {
 
   if (dismissed) return null;
 
-  const { couple, meta } = weddingData;
+  const { meta } = weddingData;
+  const sideData = getSideData(side);
+  const { first, second } = sideData.coupleDisplay;
 
   return (
     <div
@@ -252,12 +254,12 @@ export default function IntroPreloader({ onComplete }) {
       <div ref={ctaWrapRef} className="mt-4 text-center space-y-5 max-w-xs">
         <div className="space-y-1.5">
           <p className="text-[10px] tracking-[0.34em] uppercase text-gold-light/75">
-            {meta.preloaderSubtitle}
+            {sideData.preloaderSubtitle}
           </p>
           <h2 className="font-serif text-2xl sm:text-3xl text-cream tracking-wide">
-            {couple.groom.shortName}{' '}
+            {first.shortName}{' '}
             <span className="text-gold italic font-normal">&amp;</span>{' '}
-            {couple.bride.shortName}
+            {second.shortName}
           </h2>
         </div>
 

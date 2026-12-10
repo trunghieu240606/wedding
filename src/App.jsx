@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
-import { weddingData } from './config/weddingData';
+import { getSideData } from './config/weddingData';
 import IntroPreloader from './components/IntroPreloader';
 import Navbar from './components/Navbar';
 import MiniMusicPlayer from './components/MiniMusicPlayer';
@@ -15,7 +15,10 @@ import RsvpAndGiftSection from './components/RsvpAndGiftSection';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function App() {
+export default function App({ side = 'trai' }) {
+  const normalizedSide = side === 'gai' ? 'gai' : 'trai';
+  const sideData = getSideData(normalizedSide);
+
   const [isIntroDone, setIsIntroDone] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [isGiftModalOpen, setIsGiftModalOpen] = useState(false);
@@ -36,10 +39,10 @@ export default function App() {
     }
     window.scrollTo(0, 0);
 
-    if (weddingData.meta?.pageTitle) {
-      document.title = weddingData.meta.pageTitle;
+    if (sideData?.pageTitle) {
+      document.title = sideData.pageTitle;
     }
-  }, []);
+  }, [sideData?.pageTitle]);
 
   // Khởi tạo cuộn trang quán tính Lenis đồng bộ 60fps với GSAP ScrollTrigger
   useEffect(() => {
@@ -103,31 +106,35 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-obsidian text-cream">
-      {/* Lớp Film Grain điện ảnh cực mịn (~3%) */}
       <div className="cinema-film-grain fixed inset-0 z-[60]" aria-hidden="true" />
 
       {/* 1. Màn hình Intro Preloader vẽ SVG 2 nhẫn vàng lồng vào nhau */}
-      <IntroPreloader onComplete={handlePreloaderComplete} />
+      <IntroPreloader side={normalizedSide} onComplete={handlePreloaderComplete} />
 
       {/* 2A. Sticky Glassmorphic Navbar */}
-      <Navbar visible={isIntroDone} onNavigate={handleSmoothNavigate} />
+      <Navbar
+        side={normalizedSide}
+        visible={isIntroDone}
+        onNavigate={handleSmoothNavigate}
+      />
 
-      {/* Nội dung Điện Ảnh xuyên suốt (Dark <-> Light <-> Dark) */}
+      {/* Nội dung Điện Ảnh xuyên suốt theo từng bên (trai | gai) */}
       <main>
-        {/* 3. Hero Đỏ Rượu Vang + Nhẫn Kim Cương 3D */}
-        <HeroSection isReady={isIntroDone} onScrollNext={handleSmoothNavigate} />
-
-        {/* 4. Cốt truyện Đen/Đen Trắng (Video Parallax) <-> Bộ ảnh Trắng Kem Tạp Chí + Lightbox */}
-        <StoryAndGallery onLightboxChange={setIsLightboxOpen} />
-
-        {/* 5. Đồng hồ Đếm ngược Vàng Kim & Lịch trình (.ics) */}
-        <CountdownTimeline />
-
-        {/* 6. Bản đồ Google Maps Dark-Mode + Chấm Radar định vị */}
-        <DarkMapSection />
-
-        {/* 7. Form RSVP nổ pháo giấy & Hộp Quà Mừng Cưới kính mờ */}
-        <RsvpAndGiftSection onModalChange={setIsGiftModalOpen} />
+        <HeroSection
+          side={normalizedSide}
+          isReady={isIntroDone}
+          onScrollNext={handleSmoothNavigate}
+        />
+        <StoryAndGallery
+          side={normalizedSide}
+          onLightboxChange={setIsLightboxOpen}
+        />
+        <CountdownTimeline side={normalizedSide} />
+        <DarkMapSection side={normalizedSide} />
+        <RsvpAndGiftSection
+          side={normalizedSide}
+          onModalChange={setIsGiftModalOpen}
+        />
       </main>
 
       {/* 2B. Mini Music Player ghim cố định góc dưới bên trái */}

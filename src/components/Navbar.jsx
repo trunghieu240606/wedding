@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { weddingData } from '../config/weddingData';
+import { getSideData } from '../config/weddingData';
 
 const NAV_ITEMS = [
   { label: 'Câu chuyện', target: '#story' },
@@ -11,10 +11,11 @@ const NAV_ITEMS = [
 /**
  * 2A. Sticky Glassmorphic Navbar:
  * - Kính mờ trong suốt (backdrop-blur-md) ghim trên cùng
- * - Hiển thị tên viết tắt cặp đôi & 4 nút cuộn nhanh mượt mà trên cả Mobile (Zalo/Messenger) & Desktop
+ * - Hiển thị tên viết tắt cặp đôi theo bên (TK • TT hoặc TT • TK) & 4 nút cuộn nhanh
  */
-export default function Navbar({ onNavigate, visible }) {
+export default function Navbar({ side = 'trai', onNavigate, visible }) {
   const [scrolled, setScrolled] = useState(false);
+  const sideData = getSideData(side);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -47,16 +48,14 @@ export default function Navbar({ onNavigate, visible }) {
       }`}
     >
       <div className="max-w-6xl mx-auto px-3.5 sm:px-8 flex items-center justify-between gap-2">
-        {/* Tên viết tắt cặp đôi */}
         <a
           href="#hero"
           onClick={(e) => handleClick(e, '#hero')}
           className="font-serif text-base sm:text-xl font-semibold tracking-[0.22em] text-gold-light shrink-0 hover:text-gold transition-colors"
         >
-          {weddingData.meta.monogram}
+          {sideData.monogram}
         </a>
 
-        {/* Các nút cuộn nhanh (tối ưu vừa khít cả màn hình 360px không tràn ngang) */}
         <nav aria-label="Điều hướng thiệp cưới" className="flex items-center gap-2.5 sm:gap-7">
           {NAV_ITEMS.map((item) => (
             <a
