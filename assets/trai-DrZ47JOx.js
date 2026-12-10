@@ -1,0 +1,1 @@
+import{A as e}from"./index-D_10LRdY.js";import{R as r,j as t,a as o}from"./vendor-r3f-B_T7og6b.js";import"./vendor-motion-DvSa7fw6.js";import"./vendor-three-_8U3p_zA.js";r.createRoot(document.getElementById("root")).render(t.jsx(o.StrictMode,{children:t.jsx(e,{side:"trai"})}));
