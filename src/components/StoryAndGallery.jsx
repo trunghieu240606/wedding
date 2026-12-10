@@ -256,10 +256,10 @@ export default function StoryAndGallery({ side = 'trai', onLightboxChange }) {
 
             <div
               ref={videoFrameRef}
-              className="group relative aspect-video w-full overflow-hidden border border-gold/35 bg-black shadow-cinema"
+              className="group relative aspect-video w-full overflow-hidden border border-gold/35 bg-obsidian shadow-cinema"
             >
-              <div ref={videoMediaRef} className="w-full h-full relative will-change-transform">
-                {hasVideoFile ? (
+              {hasVideoFile ? (
+                <div ref={videoMediaRef} className="w-full h-full relative will-change-transform">
                   <video
                     src={videoConfig.url}
                     poster={videoConfig.poster}
@@ -270,32 +270,109 @@ export default function StoryAndGallery({ side = 'trai', onLightboxChange }) {
                     preload="metadata"
                     className="w-full h-full object-cover"
                   />
-                ) : (
-                  reelSlides.map((slideSrc, idx) => (
-                    <img
-                      key={slideSrc}
-                      src={slideSrc}
-                      alt={`Thước phim cưới ${idx + 1}`}
-                      className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-[1800ms] ease-out ${
-                        idx === reelIdx
-                          ? 'opacity-100 scale-105'
-                          : 'opacity-0 scale-100'
-                      }`}
-                    />
-                  ))
-                )}
-              </div>
+                </div>
+              ) : (
+                <>
+                  {/* Lớp 1: Các slide ngang widescreen & nền mờ điện ảnh cho slide dọc/vuông */}
+                  <div ref={videoMediaRef} className="w-full h-full relative will-change-transform">
+                    {reelSlides.map((slideItem, idx) => {
+                      const slideSrc =
+                        typeof slideItem === 'string' ? slideItem : slideItem.src;
+                      const isPortrait =
+                        typeof slideItem === 'object' && slideItem.mode === 'portrait';
+                      const isActive = idx === reelIdx;
 
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-obsidian/30" />
-              <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between text-[10px] tracking-[0.24em] uppercase text-cream/80">
-                <span>CINEMA ARCHIVE</span>
+                      if (isPortrait) {
+                        return (
+                          <div
+                            key={`${slideSrc}-bg-${idx}`}
+                            className={`absolute inset-0 transition-opacity duration-[1500ms] ease-out ${
+                              isActive ? 'opacity-100' : 'opacity-0'
+                            }`}
+                          >
+                            {/* Phông nền ánh sáng mờ (Ambient Studio Backdrop) lấp đầy khung 16:9 */}
+                            <img
+                              src={slideSrc}
+                              alt=""
+                              aria-hidden="true"
+                              className="w-full h-full object-cover object-center scale-125 blur-2xl opacity-55 saturate-110"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-r from-obsidian/80 via-obsidian/30 to-obsidian/80" />
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <img
+                          key={`${slideSrc}-${idx}`}
+                          src={slideSrc}
+                          alt={`Thước phim cưới ${idx + 1}`}
+                          className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-[1800ms] ease-out ${
+                            isActive ? 'opacity-100 scale-105' : 'opacity-0 scale-100'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+
+                  {/* Lớp 2: Khung Matte Portrait trung tâm sắc nét (không bị cắt đầu/váy trong khung 16:9) */}
+                  {reelSlides.map((slideItem, idx) => {
+                    const isPortrait =
+                      typeof slideItem === 'object' && slideItem.mode === 'portrait';
+                    if (!isPortrait) return null;
+                    const slideSrc = slideItem.src;
+                    const isActive = idx === reelIdx;
+
+                    return (
+                      <div
+                        key={`${slideSrc}-fg-${idx}`}
+                        className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center py-2.5 sm:py-4 px-6 transition-all duration-[1400ms] ease-out ${
+                          isActive
+                            ? 'opacity-100 scale-100'
+                            : 'opacity-0 scale-[0.97]'
+                        }`}
+                      >
+                        {/* Họa tiết đường chỉ vàng cân hai bên cánh gà khung Cinema */}
+                        <div className="hidden sm:flex flex-col items-end pr-6 text-right opacity-55">
+                          <span className="w-10 h-px bg-gold/60 mb-2" />
+                          <span className="font-serif italic text-xs tracking-[0.22em] text-gold-light">
+                            {first.shortName}
+                          </span>
+                        </div>
+
+                        <div className="relative h-full flex items-center justify-center border border-gold/45 bg-obsidian/40 p-1 sm:p-1.5 shadow-[0_14px_45px_rgba(0,0,0,0.8)]">
+                          <img
+                            src={slideSrc}
+                            alt={`Khung hình kỷ niệm ${idx + 1}`}
+                            className="h-full w-auto max-w-full object-contain"
+                          />
+                        </div>
+
+                        <div className="hidden sm:flex flex-col items-start pl-6 text-left opacity-55">
+                          <span className="w-10 h-px bg-gold/60 mb-2" />
+                          <span className="font-serif italic text-xs tracking-[0.22em] text-gold-light">
+                            {second.shortName}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </>
+              )}
+
+              <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-obsidian/70 via-transparent to-obsidian/25" />
+              <div className="absolute bottom-3 left-4 right-4 z-30 flex items-center justify-between text-[10px] tracking-[0.24em] uppercase text-cream/80">
+                <span className="pointer-events-none">CINEMA ARCHIVE</span>
                 {!hasVideoFile && reelSlides.length > 1 && (
                   <div className="flex items-center gap-1.5">
                     {reelSlides.map((_, i) => (
-                      <span
+                      <button
                         key={i}
-                        className={`h-1 rounded-full transition-all duration-500 ${
-                          i === reelIdx ? 'w-5 bg-gold-light' : 'w-1.5 bg-white/35'
+                        type="button"
+                        onClick={() => setReelIdx(i)}
+                        aria-label={`Chuyển tới khung phim ${i + 1}`}
+                        className={`h-1.5 rounded-full transition-all duration-500 ${
+                          i === reelIdx ? 'w-6 bg-gold-light' : 'w-2 bg-white/35 hover:bg-white/60'
                         }`}
                       />
                     ))}

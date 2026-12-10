@@ -333,9 +333,9 @@ export const weddingData = {
       // Khung phim & Bộ ảnh riêng của NHÀ GÁI (tách độc lập không ảnh hưởng Nhà Trai)
       video: {
         url: "",
-        poster: "./images/reel-arch-wide.jpg",
+        poster: "./images/wd_2.jpg",
         reelSlides: [
-          "./images/reel-arch-wide.jpg",
+          { src: "./images/wd_2.jpg", mode: "portrait" },
           "./images/wedding-04-wide.jpg",
           "./images/reel-hy-wide.jpg",
         ],
@@ -345,15 +345,15 @@ export const weddingData = {
       photos: [
         {
           id: 1,
-          src: "./images/wd_2.jpg",
-          alt: "Thu Thiếp & Trung Kiên dưới đèn chùm pha lê",
+          src: "./images/wedding-01.jpg",
+          alt: "Thu Thiếp & Trung Kiên bên rèm nhung đỏ rượu vang",
           caption: "01 — Lời hẹn ước",
           span: "tall",
         },
         {
           id: 2,
-          src: "./images/wedding-02.jpg",
-          alt: "Ánh nhìn trìu mến của cặp đôi",
+          src: "./images/wd_2.jpg",
+          alt: "Thu Thiếp & Trung Kiên dưới đèn chùm pha lê",
           caption: "02 — Ánh mắt trao duyên",
           span: "normal",
         },
