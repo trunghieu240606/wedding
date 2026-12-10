@@ -1,0 +1,1 @@
+import{A as e}from"./index-DFNJtO5A.js";import{R as o,j as t,a as r}from"./vendor-r3f-B_T7og6b.js";import"./vendor-motion-DvSa7fw6.js";import"./vendor-three-_8U3p_zA.js";o.createRoot(document.getElementById("root")).render(t.jsx(r.StrictMode,{children:t.jsx(e,{side:"gai"})}));
