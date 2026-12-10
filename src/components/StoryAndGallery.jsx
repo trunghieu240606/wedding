@@ -25,13 +25,14 @@ export default function StoryAndGallery({ side = 'trai', onLightboxChange }) {
   const { first, second } = sideData.coupleDisplay;
   const { parents } = sideData;
   const story = weddingData.storyCommon;
+  const videoConfig = sideData.video || story.video;
   const { editorialGallery } = weddingData;
 
-  const photos = editorialGallery?.photos || [];
-  const reelSlides = story.video?.reelSlides?.length
-    ? story.video.reelSlides
-    : [story.video?.poster].filter(Boolean);
-  const hasVideoFile = Boolean(story.video?.url);
+  const photos = sideData.photos || editorialGallery?.photos || [];
+  const reelSlides = videoConfig?.reelSlides?.length
+    ? videoConfig.reelSlides
+    : [videoConfig?.poster].filter(Boolean);
+  const hasVideoFile = Boolean(videoConfig?.url);
   const isLightboxOpen = activePhotoIdx !== null;
 
   useEffect(() => {
@@ -246,7 +247,7 @@ export default function StoryAndGallery({ side = 'trai', onLightboxChange }) {
               <span className="inline-flex items-center gap-2">
                 <Film className="w-3.5 h-3.5 text-gold stroke-[1.6]" />
                 <span>
-                  {story.video.caption} • {first.shortName.toUpperCase()} &amp;{' '}
+                  {videoConfig.caption} • {first.shortName.toUpperCase()} &amp;{' '}
                   {second.shortName.toUpperCase()}
                 </span>
               </span>
@@ -260,8 +261,8 @@ export default function StoryAndGallery({ side = 'trai', onLightboxChange }) {
               <div ref={videoMediaRef} className="w-full h-full relative will-change-transform">
                 {hasVideoFile ? (
                   <video
-                    src={story.video.url}
-                    poster={story.video.poster}
+                    src={videoConfig.url}
+                    poster={videoConfig.poster}
                     autoPlay
                     muted
                     loop
